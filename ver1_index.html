@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>교통수요프로그램 단계별 M/H 단축 및 AI 분석</title>
+    <style>
+        :root {
+            --dongbu-blue: #003366;
+            --dongbu-light-blue: #0055a5;
+            --dongbu-accent: #00b4d8;
+            --bg-color: #f4f6f9;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-sub: #666666;
+            --border-color: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Malgun Gothic', '맑은 고딕', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--dongbu-blue), var(--dongbu-light-blue));
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* 네비게이션 버튼 섹션 */
+        .nav-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background-color: var(--card-bg);
+            color: var(--dongbu-blue);
+            border: 2px solid var(--dongbu-blue);
+            padding: 12px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .nav-btn:hover, .nav-btn.active {
+            background-color: var(--dongbu-blue);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,51,102,0.2);
+        }
+
+        /* 컨텐츠 섹션 공통 스타일 */
+        .section-content {
+            display: none;
+            background-color: var(--card-bg);
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 40px;
+        }
+
+        .section-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: var(--dongbu-blue);
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        /* 1. M/H 단축 단계별 프로세스 스타일 */
+        .process-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .process-card {
+            background: var(--bg-color);
+            border-left: 5px solid var(--dongbu-accent);
+            padding: 20px;
+            border-radius: 8px;
+        }
+
+        .process-card h3 {
+            color: var(--dongbu-light-blue);
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+        }
+
+        .process-card p {
+            font-size: 0.95rem;
+            color: var(--text-sub);
+        }
+
+        /* 2. 팀 소개 스타일 */
+        .team-intro p {
+            font-size: 1.05rem;
+            margin-bottom: 20px;
+        }
+
+        .team-members {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .member-card {
+            background: var(--bg-color);
+            padding: 20px;
+            text-align: center;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+        }
+
+        .member-card h4 {
+            color: var(--dongbu-blue);
+            margin-bottom: 5px;
+        }
+
+        .member-card span {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+        }
+
+        /* 3. AI 분석 및 발표 자료 섹션 스타일 */
+        .ai-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .analysis-box {
+            background: var(--bg-color);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        .analysis-box h3 {
+            color: var(--dongbu-light-blue);
+            margin-bottom: 15px;
+        }
+
+        .run-btn {
+            background-color: var(--dongbu-accent);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-top: 15px;
+        }
+
+        .run-btn:hover {
+            background-color: #0096b4;
+        }
+
+        .result-screen {
+            margin-top: 15px;
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', Courier, monospace;
+            font-size: 0.9rem;
+            min-height: 80px;
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: var(--text-sub);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-color);
+            margin-top: 40px;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>교통수요프로그램 단계별 M/H 단축 및 AI 분석</h1>
+        <p>동부엔지니어링 교통부문 업무 효율화 및 AI 자동화 플랫폼</p>
+    </header>
+
+    <div class="container">
+        <div class="nav-buttons">
+            <button class="nav-btn active" onclick="switchTab('process')">단계별 M/H 단축</button>
+            <button class="nav-btn" onclick="switchTab('team')">팀 소개</button>
+            <button class="nav-btn" onclick="switchTab('ai-3rd')">3차 AI 발표</button>
+            <button class="nav-btn" onclick="switchTab('ai-4th')">4차 AI 발표</button>
+        </div>
+
+        <div id="process" class="section-content active">
+            <h2>교통수요프로그램 활용 단계별 M/H 단축 방안</h2>
+            <p>반복적인 수작업 공정을 자동화하고 데이터 전처리 프로세스를 최적화하여 전체 Man-Hour를 획기적으로 단축합니다.</p>
+            <div class="process-grid">
+                <div class="process-card">
+                    <h3>1단계: 기초자료 전처리</h3>
+                    <p>존(Zone) 체계 구축 및 OD 정제 자동화 스크립트 적용 (단축률: 40%)</p>
+                </div>
+                <div class="process-card">
+                    <h3>2단계: 네트워크 구축 및 보정</h3>
+                    <p>링크/노드 네트워크 오류 검증 자동화 및 속성 데이터 일괄 입력 (단축률: 50%)</p>
+                </div>
+                <div class="process-card">
+                    <h3>3단계: 모형 수립 및 검증</h3>
+                    <p>통행배정 파라미터 최적화 및 결과 검토 보고서 자동 생성 (단축률: 60%)</p>
+                </div>
+                <div class="process-card">
+                    <h3>4단계: 성과품 산출</h3>
+                    <p>주요 지표(V/C, 통행시간 등) 시각화 및 최종 보고서 양식 자동 연동 (단축률: 45%)</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="team" class="section-content">
+            <h2>동부엔지니어링 교통 AI 혁신 TF팀</h2>
+            <div class="team-intro">
+                <p>본 팀은 전통적인 교통수요예측 업무에 최신 AI 기술과 프로그래밍 자동화를 접목하여, 엔지니어들의 반복 업무를 경감하고 고부가가치 엔지니어링에 집중할 수 있는 환경을 구축하고 있습니다.</p>
+            </div>
+            <div class="team-members">
+                <div class="member-card">
+                    <h4>김동부 팀장</h4>
+                    <span>총괄 / 교통계획 수립</span>
+                </div>
+                <div class="member-card">
+                    <h4>이엔지 과장</h4>
+                    <span>프로그램 알고리즘 개발</span>
+                </div>
+                <div class="member-card">
+                    <h4>박에이아이 대리</h4>
+                    <span>AI 모델링 및 데이터 분석</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="ai-3rd" class="section-content">
+            <h2>3차 AI 발표 자료 및 시뮬레이션 분석</h2>
+            <div class="ai-container">
+                <div class="analysis-box">
+                    <h3>[3차 발표 주요 내용]</h3>
+                    <p>머신러닝 기반의 장래 교통수요 예측 보정 모델 고도화 및 전처리 공정 자동화 결과 공유</p>
+                    <button class="run-btn" onclick="runAnalysis('result-3rd', '3차 AI 분석 알고리즘 가동 중...\n- 대용량 OD 데이터 파싱 완료\n- 머신러닝 예측 오차율 보정 완료\n- [결과] 수작업 대비 M/H 52.3% 단축 달성')">3차 분석 실행하기</button>
+                    <div id="result-3rd" class="result-screen"></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="ai-4th" class="section-content">
+            <h2>4차 AI 발표 자료 및 시뮬레이션 분석</h2>
+            <div class="ai-container">
+                <div class="analysis-box">
+                    <h3>[4차 발표 주요 내용]</h3>
+                    <p>생성형 AI를 활용한 교통수요 예측 결과 보고서 자동 초안 작성 및 통합 대시보드 구축</p>
+                    <button class="run-btn" onclick="runAnalysis('result-4th', '4차 AI 통합 분석 모듈 가동 중...\n- 교통망 데이터베이스 실시간 연동\n- 대시보드 시각화 모듈 로드 완료\n- [결과] 보고서 작성 소요 시간 70% 단축 검증')">4차 분석 실행하기</button>
+                    <div id="result-4th" class="result-screen"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>Copyright © DONGBU ENGINEERING Co., Ltd. All rights reserved.</p>
+    </footer>
+
+    <script>
+        // 탭메뉴 전환 함수
+        function switchTab(tabId) {
+            // 모든 콘텐츠 숨기기
+            const contents = document.querySelectorAll('.section-content');
+            contents.forEach(content => content.classList.remove('active'));
+
+            // 모든 버튼 비활성화 스타일 적용
+            const buttons = document.querySelectorAll('.nav-btn');
+            buttons.forEach(btn => btn.classList.remove('active'));
+
+            // 선택된 콘텐츠 표시
+            document.getElementById(tabId).classList.add('active');
+
+            // 클릭된 버튼 활성화 스타일 적용
+            event.currentTarget.classList.add('active');
+        }
+
+        // AI 분석 실행 시뮬레이션 함수
+        function runAnalysis(resultId, logText) {
+            const resultScreen = document.getElementById(resultId);
+            resultScreen.style.display = 'block';
+            resultScreen.innerHTML = "분석을 시작합니다...";
+            
+            let i = 0;
+            resultScreen.innerHTML = "";
+            const interval = setInterval(() => {
+                if (i < logText.length) {
+                    resultScreen.innerHTML += logText.charAt(i);
+                    i++;
+                } else {
+                    clearInterval(interval);
+                }
+            }, 25);
+        }
+    </script>
+</body>
+</html>
